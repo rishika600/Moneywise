@@ -940,3 +940,551 @@ transactionForm.addEventListener("submit", function(event) {
 
   if (!validDate(date)) {
     showMessage 
+
+("transactionMessage",
+    "Please enter a valid date (today or earlier).", true);
+    return;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage("transactionMessage",
+      "Enter an amount greater than zero.", true);
+    return;
+  }
+
+  if (editingId !== null) {
+    const index = transactions.findIndex(t => t.id === editingId);
+
+    if (index !== -1) {
+      transactions[index] = {
+        ...transactions[index],
+        date, type, category, amount, note
+      };
+    }
+
+    editingId = null;
+  } else {
+    transactions.push({
+      id: Date.now(),
+      date, type, category, amount, note
+    });
+  }
+
+  saveData();
+  transactionForm.reset();
+  document.getElementById("date").value = todayString();
+
+  document.getElementById("transactionFormTitle").textContent =
+    "Add a Transaction";
+
+  document.getElementById("saveTransactionButton").textContent =
+    "Add Transaction";
+
+  document.getElementById("cancelEditButton").style.display = "none";
+
+  showMessage("transactionMessage", "Transaction saved successfully!");
+  renderAll();
+});
+
+// ======================================
+// 6. EDIT AND DELETE TRANSACTIONS
+// ======================================
+
+function editTransaction(id) {
+  const item = transactions.find(t => t.id === id);
+  if (!item) return;
+
+  editingId = id;
+
+  document.getElementById("date").value = item.date;
+  document.getElementById("type").value = item.type;
+  document.getElementById("category").value = item.category;
+  document.getElementById("amount").value = item.amount;
+  document.getElementById("note").value = item.note || "";
+
+  document.getElementById("transactionFormTitle").textContent =
+    "Edit Transaction";
+
+  document.getElementById("saveTransactionButton").textContent =
+    "Update Transaction";
+
+  document.getElementById("cancelEditButton").style.display =
+    "inline-block";
+
+  document.querySelector('nav button[data-page="activity"]').click();
+}
+
+function deleteTransaction(id) {
+  if (!confirm("Are you sure you want to delete this transaction?")) {
+    return;
+  }
+
+  transactions = transactions.filter(t => t.id !== id);
+  saveData();
+  renderAll();
+}
+
+function cancelEdit() {
+  editingId = null;
+  transactionForm.reset();
+
+  document.getElementById("date").value = todayString();
+
+  document.getElementById("transactionFormTitle").textContent =
+    "Add a Transaction";
+
+  document.getElementById("saveTransactionButton").textContent =
+    "Add Transaction";
+
+  document.getElementById("cancelEditButton").style.display = "none";
+}
+
+// ======================================
+// 7. SEARCH AND FILTER
+// ======================================
+
+function clearFilters() {
+  document.getElementById("search").value = "";
+  document.getElementById("filterType").value = "all";
+  document.getElementById("filterCategory").value = "all";
+  document.getElementById("startDate").value = "";
+  document.getElementById("endDate").value = "";
+
+  renderTransactions();
+}
+
+function renderTransactions() {
+  const search = document.getElementById("search").value.toLowerCase();
+  const type = document.getElementById("filterType").value;
+  const category = document.getElementById("filterCategory").value;
+  const start = document.getElementById("startDate").value;
+  const end = document.getElementById("endDate").value;
+
+  const filtered = transactions.filter(item =>
+    (type === "all" || item.type === type) &&
+    (category === "all" || item.category === category) &&
+    (!start || item.date >= start) &&
+    (!end || item.date <= end) &&
+    (
+      item.category.toLowerCase().includes(search) ||
+      (item.note || "").toLowerCase().includes(search)
+    )
+  );
+
+  const list = document.getElementById("transactionList");
+
+  if (!filtered.length) {
+    list.innerHTML = '<p class="empty">No matching transactions.</p>';
+    return;
+  }
+
+  list.innerHTML = filtered.slice().sort((a, b) =>
+    b.date.localeCompare(a.date)
+  ).map(item => `
+    <div class="transaction">
+      <div>
+        <strong>${escapeHTML(item.category)}</strong>
+        <small>${escapeHTML(item.date)} · ${escapeHTML(item.type)}</small>
+        <small>${escapeHTML(item.note || "")}</small>
+      </div>
+      <div class="transaction-actions">
+        <strong class="amount">${money(item.amount)}</strong>
+        <button onclick="editTransaction(${item.id})">Edit</button>
+        <button class="danger"
+          onclick="deleteTransaction(${item.id})">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// ======================================
+// 8. DASHBOARD
+// ======================================
+
+function renderDashboard() {
+  const data = totals();
+
+  document.getElementById("incomeTotal").textContent =
+    money(data.income);
+
+  document.getElementById("expenseTotal").textContent =
+    money(data.expenses);
+
+  document.getElementById("balanceTotal").textContent =
+    money(data.balance);
+
+  if (goal) {
+    const percent = Math.min(100, data.savings / goal.target * 100);
+
+    document.getElementById("goalNameDisplay").textContent = goal.name;
+
+    document.getElementById("goalAmountDisplay").textContent =
+      `${money(data.savings)} saved of ${money(goal.target)}`;
+
+    document.getElementById("goalProgress").style.width =
+      percent + "%";
+
+    document.getElementById("goalPercent").textContent =
+      Math.round(percent) + "% completed";
+  } else {
+    document.getElementById("goalNameDisplay").textContent =
+      "No goal set yet";
+
+    document.getElementById("goalAmountDisplay").textContent =
+      "Create a goal to begin saving.";
+
+    document.getElementById("goalProgress").style.width = "0%";
+    document.getElementById("goalPercent").textContent = "0% completed";
+  }
+
+  const recent = transactions.slice().sort((a, b) =>
+    b.date.localeCompare(a.date)
+  ).slice(0, 5);
+
+  document.getElementById("recentTransactions").innerHTML =
+    recent.length ? recent.map(item => `
+      <div class="transaction">
+        <div>
+          <strong>${escapeHTML(item.category)}</strong>
+          <small>${escapeHTML(item.date)}</small>
+        </div>
+        <strong>${money(item.amount)}</strong>
+      </div>
+    `).join("") :
+    '<p class="empty">No transactions yet.</p>';
+
+  const expenses = {};
+
+  transactions.filter(t => t.type === "expense").forEach(t => {
+    expenses[t.category] = (expenses[t.category] || 0) + t.amount;
+  });
+
+  const entries = Object.entries(expenses);
+  const maximum = Math.max(1, ...entries.map(entry => entry[1]));
+
+  document.getElementById("chartArea").innerHTML =
+    entries.length ? entries.map(([name, value]) => `
+      <div class="chart-row">
+        <span>${escapeHTML(name)}</span>
+        <div class="bar-track">
+          <div class="bar" style="width:${value / maximum * 100}%"></div>
+        </div>
+        <strong>${money(value)}</strong>
+      </div>
+    `).join("") :
+    '<p class="empty">Add expenses to see your chart.</p>';
+}
+
+// ======================================
+// 9. SAVINGS GOAL
+// ======================================
+
+document.getElementById("goalForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("goalName").value.trim();
+  const target = Number(document.getElementById("goalTarget").value);
+  const date = document.getElementById("goalDate").value;
+
+  if (!name || !Number.isFinite(target) || target <= 0 ||
+      !isValidGoalDate(date)) {
+    showMessage("goalMessage",
+      "Enter a valid goal, amount and future date.", true);
+    return;
+  }
+
+  goal = { name, target, date };
+
+  saveData();
+  showMessage("goalMessage", "Savings goal saved!");
+  renderAll();
+});
+
+// ======================================
+// 10. MONTHLY BUDGET
+// ======================================
+
+function saveBudget() {
+  const value = Number(document.getElementById("budget").value);
+
+  if (!Number.isFinite(value) || value < 0) {
+    showMessage("budgetMessage", "Enter a valid budget.", true);
+    return;
+  }
+
+  budget = value;
+
+  saveData();
+  showMessage("budgetMessage", "Monthly budget saved!");
+  renderAll();
+}
+
+function renderGoals() {
+  const saved = totals().savings;
+
+  if (goal) {
+    const percent = Math.min(100, saved / goal.target * 100);
+
+    document.getElementById("goalPageName").textContent = goal.name;
+    document.getElementById("goalSaved").textContent =
+      money(saved) + " saved";
+
+    document.getElementById("goalPageProgress").style.width =
+      percent + "%";
+
+    document.getElementById("goalPageInfo").textContent =
+      `${money(Math.max(0, goal.target - saved))} remaining · Target date: ${goal.date}`;
+  } else {
+    document.getElementById("goalPageName").textContent = "No goal set";
+    document.getElementById("goalSaved").textContent = "₹0 saved";
+    document.getElementById("goalPageProgress").style.width = "0%";
+    document.getElementById("goalPageInfo").textContent =
+      "Create a goal to track your progress.";
+  }
+
+  document.getElementById("budget").value = budget || "";
+
+  const month = todayString().slice(0, 7);
+
+  const spending = transactions
+    .filter(t => t.type === "expense" && t.date.startsWith(month))
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  document.getElementById("budgetInfo").textContent =
+    budget > 0
+      ? `${money(spending)} spent out of ${money(budget)} this month.`
+      : "Set a budget to track monthly spending.";
+}
+
+// ======================================
+// 11. SMART ALERTS, STREAKS AND BADGES
+// ======================================
+
+function renderInsights() {
+  const data = totals();
+  const alerts = [];
+
+  if (transactions.length === 0) {
+    alerts.push("Add transactions to receive useful money insights.");
+  } else if (data.expenses > data.income) {
+    alerts.push("Your recorded expenses are higher than your income.");
+  } else {
+    alerts.push("Good job! Keep tracking your money regularly.");
+  }
+
+  if (goal) {
+    const days = Math.ceil(
+      (new Date(goal.date + "T12:00:00") -
+       new Date(todayString() + "T12:00:00")) / 86400000
+    );
+
+    alerts.push(days >= 0
+      ? `${days} days remain until your savings goal date.`
+      : "Your savings goal date has passed. Review your goal.");
+  } else {
+    alerts.push("Create a savings goal to receive a goal reminder.");
+  }
+
+  if (budget > 0) {
+    const month = todayString().slice(0, 7);
+
+    const spent = transactions
+      .filter(t => t.type === "expense" && t.date.startsWith(month))
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    alerts.push(spent > budget
+      ? "You have crossed your monthly spending budget."
+      : `${money(budget - spent)} remains in your monthly budget.`);
+  }
+
+  document.getElementById("alertsArea").innerHTML =
+    alerts.map(message =>
+      `<div class="alert">${escapeHTML(message)}</div>`
+    ).join("");
+
+  // Saving streak
+  const savingDays = [...new Set(
+    transactions
+      .filter(t => t.type === "saving")
+      .map(t => t.date)
+  )].sort().reverse();
+
+  let streak = 0;
+  const check = new Date();
+  check.setHours(12, 0, 0, 0);
+
+  let expected = todayString();
+
+  if (!savingDays.includes(expected)) {
+    check.setDate(check.getDate() - 1);
+    expected = [
+      check.getFullYear(),
+      String(check.getMonth() + 1).padStart(2, "0"),
+      String(check.getDate()).padStart(2, "0")
+    ].join("-");
+  }
+
+  for (const day of savingDays) {
+    if (day === expected) {
+      streak++;
+      check.setDate(check.getDate() - 1);
+
+      expected = [
+        check.getFullYear(),
+        String(check.getMonth() + 1).padStart(2, "0"),
+        String(check.getDate()).padStart(2, "0")
+      ].join("-");
+    } else if (day < expected) {
+      break;
+    }
+  }
+
+  document.getElementById("streakCount").textContent =
+    streak + " days";
+
+  // Milestone badges
+  const milestones = [100, 500, 1000, 5000];
+
+  document.getElementById("badgesArea").innerHTML =
+    milestones.map(amount => `
+      <div class="badge-card ${data.savings >= amount ? "" : "locked"}">
+        <div class="emoji">🏆</div>
+        <strong>${money(amount)}</strong>
+        <small>${data.savings >= amount ? "Unlocked" : "Keep saving"}</small>
+      </div>
+    `).join("");
+
+  // Daily money tip
+  const tips = [
+    "Save a small part of your allowance regularly.",
+    "Think before buying something you do not really need.",
+    "Set a clear savings goal and track your progress.",
+    "Compare prices before making a purchase.",
+    "Keep a record of your spending to understand your habits."
+  ];
+
+  document.getElementById("moneyTip").textContent =
+    tips[new Date().getDate() % tips.length];
+}
+
+// ======================================
+// 12. DEMO DATA
+// ======================================
+
+let realBackup = null;
+
+function startDemo() {
+  if (demoMode) return;
+
+  realBackup = {
+    transactions: transactions,
+    goal: goal,
+    budget: budget
+  };
+
+  demoMode = true;
+
+  transactions = [
+    {
+      id: 101, date: dateOffset(-2),
+      type: "income", category: "Pocket Money",
+      amount: 500, note: "Weekly allowance"
+    },
+    {
+      id: 102, date: dateOffset(-1),
+      type: "expense", category: "Food",
+      amount: 80, note: "Snacks"
+    },
+    {
+      id: 103, date: dateOffset(-1),
+      type: "saving", category: "Savings",
+      amount: 100, note: "Regular saving"
+    },
+    {
+      id: 104, date: todayString(),
+      type: "expense", category: "Education",
+      amount: 120, note: "Notebook"
+    },
+    {
+      id: 105, date: todayString(),
+      type: "saving", category: "Savings",
+      amount: 50, note: "Daily saving"
+    }
+  ];
+
+  goal = {
+    name: "Buy a book",
+    target: 1000,
+    date: dateOffset(20)
+  };
+
+  budget = 1000;
+
+  document.getElementById("demoBanner").classList.add("show");
+  renderAll();
+}
+
+function exitDemo() {
+  if (!demoMode || !realBackup) return;
+
+  transactions = realBackup.transactions;
+  goal = realBackup.goal;
+  budget = realBackup.budget;
+
+  realBackup = null;
+  demoMode = false;
+
+  document.getElementById("demoBanner").classList.remove("show");
+  renderAll();
+}
+
+// ======================================
+// 13. FILTER EVENT LISTENERS
+// ======================================
+
+document.getElementById("search").addEventListener(
+  "input", renderTransactions
+);
+
+document.getElementById("filterType").addEventListener(
+  "change", renderTransactions
+);
+
+document.getElementById("filterCategory").addEventListener(
+  "change", renderTransactions
+);
+
+document.getElementById("startDate").addEventListener(
+  "change", renderTransactions
+);
+
+document.getElementById("endDate").addEventListener(
+  "change", renderTransactions
+);
+
+// ======================================
+// 14. UPDATE ALL SECTIONS
+// ======================================
+
+function renderAll() {
+  renderDashboard();
+  renderTransactions();
+  renderGoals();
+  renderInsights();
+}
+
+// ======================================
+// 15. START THE APP
+// ======================================
+
+function startApp() {
+  document.getElementById("date").value = todayString();
+  renderAll();
+}
+
+startApp();
+
+</script>
+</body>
+</html>
+  
