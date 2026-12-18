@@ -1,0 +1,942 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoneyWise - Make Every Rupee Count</title>
+
+<style>
+:root {
+  --green: #247653;
+  --light: #e8f4ed;
+  --dark: #183b2d;
+  --bg: #f5f8f5;
+  --white: #fff;
+  --red: #d9534f;
+  --text: #26352d;
+  --muted: #718078;
+  --border: #e3eae5;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 16px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  color: var(--green);
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.tagline {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 25px 20px 100px;
+}
+
+.welcome {
+  margin-bottom: 22px;
+}
+
+.welcome h1 {
+  font-size: 26px;
+  margin-bottom: 7px;
+}
+
+.welcome p, .muted {
+  color: var(--muted);
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.summary-card {
+  margin: 0;
+}
+
+.summary-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.summary-card h2 {
+  font-size: 24px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.green {
+  color: var(--green);
+}
+
+.red {
+  color: var(--red);
+}
+
+.section-title {
+  font-size: 19px;
+  margin-bottom: 15px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  font-size: 15px;
+  color: var(--text);
+}
+
+input:focus, select:focus {
+  outline: 2px solid #a7d4b9;
+  border-color: var(--green);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+label {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+button {
+  padding: 11px 15px;
+  border: none;
+  border-radius: 9px;
+  background: var(--green);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: .88;
+}
+
+.secondary {
+  background: var(--light);
+  color: var(--green);
+}
+
+.danger {
+  background: #fff0ef;
+  color: var(--red);
+}
+
+.demo-button {
+  background: #f0a43b;
+  color: #30200b;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.message {
+  font-size: 13px;
+  margin-top: 12px;
+  min-height: 18px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.transaction {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding: 13px 0;
+}
+
+.transaction:last-child {
+  border-bottom: none;
+}
+
+.transaction small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.transaction-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.transaction-actions button {
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+.amount {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.progress-track {
+  height: 13px;
+  border-radius: 20px;
+  background: #e8eee9;
+  overflow: hidden;
+  margin: 14px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--green);
+  border-radius: 20px;
+  transition: width .3s;
+}
+
+.progress-info {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 75px;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  font-size: 13px;
+}
+
+.bar-track {
+  height: 12px;
+  background: #edf1ed;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  background: #64a981;
+  border-radius: 20px;
+}
+
+.alert {
+  padding: 15px;
+  border-radius: 11px;
+  background: var(--light);
+  border-left: 4px solid var(--green);
+  margin-bottom: 12px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.warning {
+  background: #fff5e6;
+  border-color: #e6a33c;
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.badge-card {
+  text-align: center;
+  padding: 15px 8px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.badge-card .emoji {
+  font-size: 29px;
+  margin-bottom: 8px;
+}
+
+.badge-card small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.locked {
+  opacity: .4;
+  filter: grayscale(1);
+}
+
+.empty {
+  color: var(--muted);
+  padding: 20px 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.demo-banner {
+  display: none;
+  background: #fff5e6;
+  color: #77501b;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-banner.show {
+  display: flex;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  z-index: 10;
+}
+
+nav button {
+  background: transparent;
+  color: var(--muted);
+  padding: 10px 17px;
+}
+
+nav button.active {
+  background: var(--light);
+  color: var(--green);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 20px;
+}
+
+@media(max-width:650px) {
+  header {
+    padding: 14px;
+  }
+
+  main {
+    padding: 20px 14px 100px;
+  }
+
+  .cards, .form-grid, .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .field.full {
+    grid-column: auto;
+  }
+
+  .badges {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  nav {
+    justify-content: space-around;
+    gap: 0;
+  }
+
+  nav button {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+
+  .welcome h1 {
+    font-size: 23px;
+  }
+
+  .transaction {
+    align-items: flex-start;
+  }
+
+  .summary-card h2 {
+    font-size: 22px;
+  }
+
+  .demo-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">MoneyWise</div>
+    <div class="tagline">Make Every Rupee Count.</div>
+  </div>
+  <button class="demo-button" onclick="startDemo()">Try Demo Data</button>
+</header>
+
+<main>
+
+  <div class="demo-banner" id="demoBanner">
+    <span>You're exploring sample data. Your real records are safe.</span>
+    <button class="secondary" onclick="exitDemo()">Exit Demo</button>
+  </div>
+
+  <section class="welcome">
+    <h1 id="welcomeTitle">Your Money Dashboard</h1>
+    <p>Understand your money. Build better habits.</p>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="dashboard">
+
+    <div class="cards">
+      <div class="card summary-card">
+        <p>Total Income</p>
+        <h2 class="green" id="incomeTotal">₹0</h2>
+      </div>
+
+      <div class="card summary-card">
+        <p>Total Expenses</p>
+        <h2 class="red" id="expenseTotal">₹0</h2>
+      </div>
+
+      <div class="card summary-card">
+        <p>Available Balance</p>
+        <h2 id="balanceTotal">₹0</h2>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">My Savings Goal</h3>
+      <h2 id="goalNameDisplay">No goal set yet</h2>
+      <p id="goalAmountDisplay" class="progress-info">
+        Create a goal to begin saving.
+      </p>
+      <div class="progress-track">
+        <div class="progress-fill" id="goalProgress"></div>
+      </div>
+      <p class="progress-info" id="goalPercent">0% completed</p>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Spending by Category</h3>
+      <div id="chartArea">
+        <p class="empty">Add expenses to see your chart.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Recent Transactions</h3>
+      <div id="recentTransactions"></div>
+    </div>
+
+  </section>
+
+  <!-- ACTIVITY -->
+  <section class="page" id="activity">
+
+    <div class="card">
+      <h3 class="section-title" id="transactionFormTitle">
+        Add a Transaction
+      </h3>
+
+      <form id="transactionForm">
+        <div class="form-grid">
+
+          <div class="field">
+            <label for="date">Date</label>
+            <input type="date" id="date" required>
+          </div>
+
+          <div class="field">
+            <label for="type">Transaction Type</label>
+            <select id="type" required>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+              <option value="saving">Saving</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" required>
+              <option value="Pocket Money">Pocket Money</option>
+              <option value="Gift">Gift</option>
+              <option value="Food">Food</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Travel">Travel</option>
+              <option value="Education">Education</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Savings">Savings</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount (₹)</label>
+            <input type="number" id="amount" min="0.01"
+              step="0.01" placeholder="Enter amount" required>
+          </div>
+
+          <div class="field full">
+            <label for="note">Note (Optional)</label>
+            <input type="text" id="note" maxlength="100"
+              placeholder="What was this transaction for?">
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="saveTransactionButton">
+            Add Transaction
+          </button>
+          <button type="button" class="secondary"
+            id="cancelEditButton" style="display:none"
+            onclick="cancelEdit()">Cancel</button>
+        </div>
+
+        <p class="message" id="transactionMessage"
+          aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Transaction History</h3>
+
+      <div class="filters">
+        <input type="search" id="search"
+          placeholder="Search transactions...">
+
+        <select id="filterType">
+          <option value="all">All types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+          <option value="saving">Saving</option>
+        </select>
+
+        <select id="filterCategory">
+          <option value="all">All categories</option>
+          <option value="Pocket Money">Pocket Money</option>
+          <option value="Gift">Gift</option>
+          <option value="Food">Food</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Travel">Travel</option>
+          <option value="Education">Education</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Savings">Savings</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="filters">
+        <div class="field">
+          <label for="startDate">From date</label>
+          <input type="date" id="startDate">
+        </div>
+        <div class="field">
+          <label for="endDate">To date</label>
+          <input type="date" id="endDate">
+        </div>
+        <div style="align-self:end">
+          <button type="button" class="secondary"
+            onclick="clearFilters()">Clear Filters</button>
+        </div>
+      </div>
+
+      <div id="transactionList"></div>
+    </div>
+
+  </section>
+
+  <!-- GOALS -->
+  <section class="page" id="goals">
+
+    <div class="card">
+      <h3 class="section-title">Set Your Savings Goal</h3>
+
+      <form id="goalForm">
+        <div class="form-grid">
+
+          <div class="field">
+            <label for="goalName">Goal Name</label>
+            <input id="goalName" maxlength="40"
+              placeholder="Example: Buy a book" required>
+          </div>
+
+          <div class="field">
+            <label for="goalTarget">Target Amount (₹)</label>
+            <input type="number" id="goalTarget" min="0.01"
+              step="0.01" placeholder="Enter target" required>
+          </div>
+
+          <div class="field">
+            <label for="goalDate">Target Date</label>
+            <input type="date" id="goalDate" required>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Save Goal</button>
+        </div>
+
+        <p class="message" id="goalMessage"
+          aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">My Savings Progress</h3>
+      <h2 id="goalPageName">No goal set</h2>
+      <h2 class="green" id="goalSaved">₹0 saved</h2>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="goalPageProgress"></div>
+      </div>
+
+      <p class="progress-info" id="goalPageInfo"></p>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Monthly Spending Budget</h3>
+
+      <div class="field">
+        <label for="budget">Monthly Budget (₹)</label>
+        <input type="number" id="budget" min="0"
+          step="0.01" placeholder="Set a monthly budget">
+      </div>
+
+      <div class="form-actions">
+        <button type="button" onclick="saveBudget()">Save Budget</button>
+      </div>
+
+      <p class="message" id="budgetMessage"></p>
+      <p class="progress-info" id="budgetInfo"></p>
+    </div>
+
+  </section>
+
+  <!-- INSIGHTS -->
+  <section class="page" id="insights">
+
+    <div class="card">
+      <h3 class="section-title">Smart Money Alerts</h3>
+      <div id="alertsArea"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Your Saving Streak 🔥</h3>
+      <h1 id="streakCount" class="green">0 days</h1>
+      <p class="progress-info">
+        Save money on consecutive days to build your streak.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Milestone Badges 🏆</h3>
+      <p class="progress-info" style="margin-bottom:15px">
+        Reach savings milestones to unlock badges.
+      </p>
+      <div class="badges" id="badgesArea"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Money Tip 💡</h3>
+      <p id="moneyTip"></p>
+    </div>
+
+  </section>
+
+</main>
+
+<nav>
+  <button class="active" data-page="dashboard">Home</button>
+  <button data-page="activity">Activity</button>
+  <button data-page="goals">Goals</button>
+  <button data-page="insights">Insights</button>
+</nav>
+
+<footer>
+  MoneyWise • Learn to save, one rupee at a time.
+</footer>
+
+<script>
+
+// ======================================
+// 1. STORAGE AND APP DATA
+// ======================================
+
+const STORAGE_KEYS = {
+  transactions: "moneywise_transactions",
+  goal: "moneywise_goal",
+  budget: "moneywise_budget"
+};
+
+function loadData(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
+  } catch (error) {
+    return fallback;
+  }
+}
+
+let transactions = loadData(STORAGE_KEYS.transactions, []);
+let goal = loadData(STORAGE_KEYS.goal, null);
+let budget = loadData(STORAGE_KEYS.budget, 0);
+
+let editingId = null;
+let demoMode = false;
+
+function saveData() {
+  // Demo changes are temporary and never replace real records.
+  if (demoMode) return true;
+
+  try {
+    localStorage.setItem(
+      STORAGE_KEYS.transactions,
+      JSON.stringify(transactions)
+    );
+
+    localStorage.setItem(
+      STORAGE_KEYS.goal,
+      JSON.stringify(goal)
+    );
+
+    localStorage.setItem(
+      STORAGE_KEYS.budget,
+      JSON.stringify(budget)
+    );
+
+    return true;
+  } catch (error) {
+    alert("Could not save data. Please check browser storage.");
+    return false;
+  }
+}
+
+// ======================================
+// 2. DATE AND HELPER FUNCTIONS
+// ======================================
+
+function todayString() {
+  const today = new Date();
+
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function dateOffset(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+// Valid transaction date: today or earlier.
+function isRealDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+
+  return date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day;
+}
+
+function validDate(value) {
+  return isRealDate(value) && value <= todayString();
+}
+
+function isValidGoalDate(value) {
+  return isRealDate(value) && value >= todayString();
+  }
+  
+function money(amount) {
+  return "₹" + Number(amount || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+  });
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+function showMessage(id, message, isError = false) {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.style.color = isError ? "#d9534f" : "#247653";
+}
+
+// ======================================
+// 3. CALCULATE TOTALS
+// ======================================
+
+function totals() {
+  const income = transactions
+    .filter(item => item.type === "income")
+    .reduce((sum, item) => sum + item.amount, 0);
+
+  const expenses = transactions
+    .filter(item => item.type === "expense")
+    .reduce((sum, item) => sum + item.amount, 0);
+
+  const savings = transactions
+    .filter(item => item.type === "saving")
+    .reduce((sum, item) => sum + item.amount, 0);
+
+  return {
+    income,
+    expenses,
+    savings,
+    balance: income - expenses - savings
+  };
+}
+
+// ======================================
+// 4. NAVIGATION
+// ======================================
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+
+    document.querySelectorAll(".page").forEach(section => {
+      section.classList.remove("active");
+    });
+
+    document.getElementById(page).classList.add("active");
+
+    document.querySelectorAll("nav button").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    const titles = {
+      dashboard: "Your Money Dashboard",
+      activity: "Your Transactions",
+      goals: "Your Savings Goals",
+      insights: "Your Money Insights"
+    };
+
+    document.getElementById("welcomeTitle").textContent = titles[page];
+  });
+});
+
+// ======================================
+// 5. ADD, EDIT AND DELETE TRANSACTIONS
+// ======================================
+
+const transactionForm = document.getElementById("transactionForm");
+
+transactionForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const date = document.getElementById("date").value;
+  const type = document.getElementById("type").value;
+  const category = document.getElementById("category").value;
+  const amount = Number(document.getElementById("amount").value);
+  const note = document.getElementById("note").value.trim();
+
+  if (!date || !type || !category) {
+    showMessage("transactionMessage",
+      "Please complete all required fields.", true);
+    return;
+  }
+
+  if (!validDate(date)) {
+    showMessage 
